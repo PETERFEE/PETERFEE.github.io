@@ -1,72 +1,93 @@
-import { Biography } from "@/components/biography";
-import { Hero } from "@/components/hero";
-import { ProjectCard } from "@/components/project-card";
-import { ProjectGallery } from "@/components/project-gallery";
-import { ProjectShowcase } from "@/components/project-showcase";
-import { ScrollProgress } from "@/components/motion";
-import { SectionHeader } from "@/components/section-header";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteNav } from "@/components/site-nav";
-import { ToolchainStrip } from "@/components/toolchain-strip";
-import { featuredProjects, otherProjects } from "@/data/projects";
+import Image from "next/image";
+import Link from "next/link";
+import { ProjectList } from "@/components/project-list";
+import { bio } from "@/data/bio";
+import { projects } from "@/data/projects";
+import { contactLinks, site, skills } from "@/data/site";
+import { withBasePath } from "@/lib/paths";
+import { publicAssetExists } from "@/lib/public-assets";
+
+const selectedProjects = projects.filter((project) => project.featured);
 
 export default function Page() {
   return (
-    <>
-      <ScrollProgress />
-      <SiteNav />
-
-      <main id="main">
-        <Hero />
-
-        {/* 1 — who this is. Portrait rail + about/interests/education. */}
-        <Biography id="about" />
-
-        {/* 2 — everything at a glance. Tiles link down to the detail
-            sections below, or out to GitHub for the ones without one. */}
-        <ProjectGallery id="gallery" />
-
-        {/* 3 — the deep dives. Each showcase pins its own left column while
-            the right scrolls past, so nothing here may be wrapped in a
-            component that applies transform/filter: that creates a containing
-            block and silently kills the sticky pin. */}
-        <section id="work" className="scroll-mt-24 border-t border-ink-700">
-          <div className="shell pt-20 sm:pt-28">
-            <SectionHeader
-              eyebrow="03 / Deep dives"
-              title="Five projects, end to end."
-              description="Ordered by what I'd want you to read first. Each one links straight to the repository — the commit history is part of the argument."
-            />
-          </div>
-
-          <div className="mt-16 sm:mt-24">
-            {featuredProjects.map((project, index) => (
-              <ProjectShowcase key={project.slug} project={project} index={index} />
+    <main className="page-width home-layout" id="main" tabIndex={-1}>
+      <header className="profile">
+        {publicAssetExists(bio.avatar) ? (
+          <Image
+            className="profile-photo"
+            src={withBasePath(bio.avatar)}
+            alt={`Portrait of ${site.name}`}
+            width={480}
+            height={480}
+            priority
+          />
+        ) : (
+          <div className="profile-photo profile-monogram" aria-hidden>{bio.initials}</div>
+        )}
+        <div>
+          <h1>{site.name}</h1>
+          <p className="profile-role">{bio.role}</p>
+          <p className="profile-university">{bio.university}</p>
+          <p className="profile-location">{bio.location}</p>
+          <div className="text-links profile-links">
+            {contactLinks.map(({ label, href }) => (
+              <a href={href} key={label}>{label}</a>
             ))}
           </div>
+        </div>
+      </header>
+
+      <div className="home-content">
+        <section className="content-section" id="about" aria-labelledby="about-title">
+          <h2 className="section-heading" id="about-title">About Me</h2>
+          {bio.about.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         </section>
 
-        {/* 4 — the rest, as cards. */}
-        <section id="more" className="scroll-mt-24 border-t border-ink-700 py-24 sm:py-32">
-          <div className="shell">
-            <SectionHeader
-              eyebrow="04 / More work"
-              title="Smaller builds and experiments."
-              description="Hackathon hardware, driver ports, browser tooling, and coursework simulation."
-            />
+        <section className="content-section" id="research" aria-labelledby="research-title">
+          <h2 className="section-heading" id="research-title">Research Experience</h2>
+          {bio.experience.map((experience) => (
+            <article className="experience" key={experience.lab}>
+              <h3>{experience.lab}</h3>
+              <p className="entry-meta">
+                <span>{experience.role}</span>
+                <span>{experience.period}</span>
+              </p>
+              <ul className="bullet-list">
+                {experience.contributions.map((contribution) => <li key={contribution}>{contribution}</li>)}
+              </ul>
+            </article>
+          ))}
+        </section>
 
-            <div className="mt-14 grid gap-6 sm:mt-20 sm:grid-cols-2 lg:grid-cols-3">
-              {otherProjects.map((project, index) => (
-                <ProjectCard key={project.slug} project={project} index={index} />
-              ))}
-            </div>
+        <section className="content-section" id="education" aria-labelledby="education-title">
+          <h2 className="section-heading" id="education-title">Education</h2>
+          <h3>{bio.education.degree}</h3>
+          <p className="entry-meta">
+            <span>{bio.university}</span>
+            <span>{bio.education.period}</span>
+          </p>
+          <p>{bio.education.coursework}</p>
+        </section>
+
+        <section className="content-section" id="gallery" aria-labelledby="work">
+          <h2 className="section-heading" id="work">Selected Projects</h2>
+          <ProjectList projects={selectedProjects} />
+          <Link className="all-projects" id="more" href="/projects/">View all projects <span aria-hidden>→</span></Link>
+        </section>
+      </div>
+
+      <section className="skills" id="toolchain" aria-labelledby="skills-title">
+        <h2 id="skills-title">Skills</h2>
+        {skills.map(({ group, items }) => (
+          <div className="skill-group" key={group}>
+            <h3>{group}</h3>
+            <ul className="tags" role="list">
+              {items.map((item) => <li key={item}>{item}</li>)}
+            </ul>
           </div>
-        </section>
-
-        <ToolchainStrip id="toolchain" />
-      </main>
-
-      <SiteFooter id="contact" />
-    </>
+        ))}
+      </section>
+    </main>
   );
 }

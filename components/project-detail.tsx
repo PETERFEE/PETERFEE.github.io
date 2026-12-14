@@ -1,76 +1,65 @@
 import Link from "next/link";
-import type { Project } from "@/types/project";
 import { DemoStage } from "@/components/demo-stage";
-import { ProjectShowcase } from "@/components/project-showcase";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteNav } from "@/components/site-nav";
+import { ProjectMedia } from "@/components/project-media";
+import { withBasePath } from "@/lib/paths";
+import type { Project } from "@/types/project";
 
-export interface ProjectDetailProps {
-  project: Project;
-}
-
-function BackLink() {
+export function ProjectDetail({ project }: { project: Project }) {
   return (
-    <Link
-      href="/#gallery"
-      className="group inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-chalk-faint transition-colors duration-300 hover:text-chalk"
-    >
-      <span aria-hidden className="transition-transform duration-300 group-hover:-translate-x-1">
-        ←
-      </span>
-      All projects
-    </Link>
-  );
-}
-
-/**
- * A full page for one project. Reuses ProjectShowcase for the body so the
- * dedicated page and the home page's section can never drift apart visually;
- * the page supplies the chrome around it and promotes the title to h1.
- *
- * A project with an embedded demo opens on that demo full-bleed — no top
- * padding, nothing above it — so the first thing on screen is the thing
- * itself. The back link then moves below the stage, since anything above it
- * would push the demo down the page.
- */
-export function ProjectDetail({ project }: ProjectDetailProps) {
-  const hasStage = Boolean(project.demoEmbed);
-
-  return (
-    <>
-      <SiteNav />
-
-      <main id="main" className={hasStage ? undefined : "pt-28 sm:pt-32"}>
-        <div id="top" aria-hidden className="absolute top-0" />
-
-        {hasStage && project.demoEmbed ? (
-          <>
-            <DemoStage
-              src={project.demoEmbed}
-              title={project.title}
-              repo={project.repo}
-              detailsId={project.stageOnly ? undefined : project.slug}
-              clearNav={project.stageOnly}
-            />
-            <div className="shell pt-4">
-              <BackLink />
+    <main className="page-width reading-page" id="main" tabIndex={-1}>
+      <Link className="back-link" href="/projects/"><span aria-hidden>←</span> All projects</Link>
+      <article>
+        <header className="project-header">
+          <p className="entry-meta">{project.category} <span aria-hidden>·</span> {project.year}</p>
+          <h1>{project.title}</h1>
+          <p className="project-tagline">{project.tagline}</p>
+          {project.origin && <p className="entry-meta">{project.origin}</p>}
+          <ul className="tags" aria-label="Technologies" role="list">
+            {project.stack.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+          {(project.repo || project.demo) && (
+            <div className="text-links">
+              {project.repo && <a href={project.repo}>View repository</a>}
+              {project.demo && <a href={withBasePath(project.demo)}>Live demo</a>}
             </div>
+          )}
+        </header>
+
+        {project.demoEmbed && <DemoStage src={project.demoEmbed} title={project.title} />}
+
+        {!project.stageOnly && (
+          <>
+            <section className="content-section" id={project.slug} aria-labelledby="overview-title">
+              <h2 className="section-heading" id="overview-title">Overview</h2>
+              <p>{project.summary}</p>
+              {project.metrics && project.metrics.length > 0 && (
+                <dl className="project-metrics">
+                  {project.metrics.map(({ label, value }) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </section>
+
+            {project.features.length > 0 && (
+              <section className="content-section" aria-labelledby="details-title">
+                <h2 className="section-heading" id="details-title">Technical Details</h2>
+                {project.features.map(({ title, detail }) => (
+                  <div className="project-feature" key={title}>
+                    <h3>{title}</h3>
+                    <p>{detail}</p>
+                  </div>
+                ))}
+              </section>
+            )}
+
+            <ProjectMedia project={project} />
           </>
-        ) : (
-          <div className="shell">
-            <BackLink />
-          </div>
         )}
-
-        {project.stageOnly ? (
-          // Stage-only projects have no write-up, so the page still needs an h1.
-          <h1 className="sr-only">{project.title}</h1>
-        ) : (
-          <ProjectShowcase project={project} index={0} titleAs="h1" />
-        )}
-      </main>
-
-      <SiteFooter id="contact" />
-    </>
+      </article>
+    </main>
   );
 }

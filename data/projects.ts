@@ -1,12 +1,35 @@
 import type { Project } from "@/types/project";
 
 /**
- * Ordering is intentional and drives the page: featured projects render as
- * full sticky showcase sections, the rest fall into the "More work" grid.
+ * Projects appear in this order. Featured projects also appear on the home page.
  * To add an image, drop the named file into public/projects/<slug>/ —
- * the frame picks it up automatically, no code change required.
+ * the next build includes it automatically, no code change required.
  */
 export const projects: Project[] = [
+  {
+    slug: "esp32-tinyml-smart-safety-helmet",
+    title: "ESP32 TinyML Smart Safety Helmet",
+    tagline: "On-device fall detection with a cancelable SOS alarm",
+    category: "Embedded / TinyML",
+    year: "2026",
+    featured: true,
+    summary:
+      "An ESP32-based safety helmet that processes six-axis MPU6050 motion data in 100-sample sliding windows. The on-device neural network produces a prediction approximately every 200 ms.",
+    features: [
+      {
+        title: "Fall detection and alerting",
+        detail:
+          "A fall prediction starts a 15-second cancelable SOS alarm. The C++ firmware coordinates sensor sampling, inference, alert handling, and a Wi-Fi dashboard served over HTTP with JSON.",
+      },
+      {
+        title: "Firmware regression testing",
+        detail:
+          "A C++ regression suite uses 420 simulated samples to validate sliding-window processing, inference timing, and the 0.6 detection threshold across 17 inference events.",
+      },
+    ],
+    stack: ["ESP32", "TinyML", "MPU6050", "C++", "HTTP / JSON"],
+    media: [],
+  },
   {
     slug: "packet-fifo-uvm",
     title: "AXI4-Stream Packet FIFO",
@@ -14,7 +37,6 @@ export const projects: Project[] = [
     category: "Design & Verification",
     year: "2026",
     repo: "https://github.com/PETERFEE/packet_fifo_UVM",
-    accent: "signal",
     featured: true,
     summary:
       "A store-and-forward packet FIFO that sits upstream of a network MAC and buffers whole frames so the MAC never underruns when the source stalls mid-packet. The design is built around a three-pointer commit/rewind scheme, and the UVM environment verifies it against a timing-independent contract rather than a cycle-by-cycle occupancy mirror.",
@@ -95,7 +117,6 @@ export const projects: Project[] = [
     category: "Embedded / RTOS",
     year: "2026",
     repo: "https://github.com/PETERFEE/RTOS-Environmental-Monitoring-Node",
-    accent: "wave",
     featured: true,
     summary:
       "FreeRTOS firmware for an STM32 NUCLEO-F103RB that samples a BME680 over I²C, filters and scores the readings, and streams formatted telemetry over UART to an ESP32 that republishes it as MQTT. Built around explicit priority assignment, priority-inheritance locking, and a command interface that reconfigures the sampling period at runtime.",
@@ -176,7 +197,6 @@ export const projects: Project[] = [
     category: "Robotics / ROS 2",
     year: "2026",
     repo: "https://github.com/PETERFEE/autocar-slam",
-    accent: "signal",
     featured: true,
     summary:
       "A robot car that drives itself around a room and builds a floor plan while it goes. An ESP32 handles motors and encoder counting, a Raspberry Pi 5 runs the LiDAR, odometry and SLAM stack under ROS 2 Jazzy, and a laptop watches the map build in real time through Foxglove Studio over Wi-Fi.",
@@ -257,8 +277,7 @@ export const projects: Project[] = [
     category: "FPGA / Acceleration",
     year: "2026",
     repo: "https://github.com/PETERFEE/de10-nano-opencl-fpga-acceleration",
-    accent: "amber",
-    featured: true,
+    featured: false,
     summary:
       "An end-to-end OpenCL acceleration platform on the Terasic DE10-Nano, where a host application on the ARM Cortex-A9 dispatches compute kernels into the Cyclone V fabric. The work spans the whole stack — Quartus hardware, the MMD layer and device driver, the board support package, and the host code — kept in clean separation.",
     features: [
@@ -334,8 +353,7 @@ export const projects: Project[] = [
     year: "2026",
     origin: "Verification environment built on a forked RTL core",
     repo: "https://github.com/PETERFEE/verification-of-apb-based-uart-master-core",
-    accent: "signal",
-    featured: true,
+    featured: false,
     summary:
       "A UVM environment that verifies an APB-based UART master core by instantiating two cores and wiring them to talk to each other, so transmit and receive are checked against real traffic rather than a model. Two APB agents drive the pair, a central scoreboard validates end to end, and assertions police APB protocol compliance throughout.",
     features: [
@@ -402,7 +420,6 @@ export const projects: Project[] = [
     category: "Embedded / IoT",
     year: "2026",
     repo: "https://github.com/PETERFEE/SAVE_YOUR_GRANDPA",
-    accent: "amber",
     featured: false,
     summary:
       "A chest-worn ESP32 watches motion and impact and reports over ESP-NOW to a base station that logs telemetry and serves a dashboard. The detector only confirms a fall after four conditions line up in sequence, which is what separates a real fall from sitting down hard.",
@@ -454,7 +471,6 @@ export const projects: Project[] = [
     category: "Embedded / Drivers",
     year: "2026",
     repo: "https://github.com/PETERFEE/ToF_UltraSonic_pico2350",
-    accent: "wave",
     featured: false,
     summary:
       "Distance sensing on the RP2350 from two different physical principles at once — a VL53L1X time-of-flight sensor and an ultrasonic rangefinder — with the Adafruit VL53L1X driver ported off Arduino and onto the raw Pico C/C++ SDK.",
@@ -501,7 +517,6 @@ export const projects: Project[] = [
     category: "Web / Tools",
     year: "2026",
     repo: "https://github.com/PETERFEE/WatchMark",
-    accent: "signal",
     featured: false,
     summary:
       "Pick any element on any page and WatchMark tells you when its text changes — seat availability, appointment slots, stock, ticket drops. Built on MutationObserver with auto-reload for pages that only update on refresh, and selections that survive the reload.",
@@ -549,7 +564,6 @@ export const projects: Project[] = [
     year: "2026",
     repo: "https://github.com/PETERFEE/The-Beauty-and-Math",
     demoEmbed: "https://peterfee.github.io/The-Beauty-and-Math/",
-    accent: "amber",
     featured: false,
     summary:
       "A closed-form heart curve turned into a 3D particle cloud in Three.js, where every particle is a glyph of the message you type. Drag to spin it, scroll to zoom, and the whole cloud breathes on a slow sine. It is the one project here whose correctness criterion is whether it looks right.",
@@ -613,17 +627,10 @@ export const projects: Project[] = [
     category: "Tools",
     year: "2026",
     repo: "https://github.com/PETERFEE/Regression_sim",
-    accent: "amber",
     featured: false,
     summary:
-      "A small Python tool for driving repeated simulation runs and collecting their results. Placeholder copy — send me a line about what this one actually does and I'll rewrite it properly.",
-    features: [
-      {
-        title: "Needs your description",
-        detail:
-          "The repo has no README, so this card is a stub. Tell me what it does and I will replace this text with something real.",
-      },
-    ],
+      "A Python tool for running repeated simulations and collecting their results.",
+    features: [],
     stack: ["Python"],
     media: [
       {
@@ -643,17 +650,10 @@ export const projects: Project[] = [
     category: "Analog / Simulation",
     year: "2026",
     repo: "https://github.com/PETERFEE/Circuit_1_LTspice",
-    accent: "wave",
     featured: false,
     summary:
-      "LTspice schematics and simulation runs from analog circuits coursework. Placeholder copy — tell me which circuits these are and what you were characterizing, and I'll write this up properly.",
-    features: [
-      {
-        title: "Needs your description",
-        detail:
-          "Tell me which circuits are in here and what the simulations were characterizing, and I will replace this stub.",
-      },
-    ],
+      "LTspice schematics and simulation runs from analog circuits coursework, covering bias points, transient response, and frequency sweeps.",
+    features: [],
     stack: ["LTspice", "Analog design"],
     media: [
       {
@@ -667,6 +667,3 @@ export const projects: Project[] = [
     ],
   },
 ];
-
-export const featuredProjects = projects.filter((p) => p.featured);
-export const otherProjects = projects.filter((p) => !p.featured);

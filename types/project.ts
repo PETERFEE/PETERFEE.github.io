@@ -1,12 +1,10 @@
-export type Accent = "signal" | "wave" | "amber";
-
 export type MediaKind = "screenshot" | "photo" | "diagram" | "waveform" | "chart";
 
 export interface ProjectMediaSlot {
   /** File you drop into public/projects/<slug>/ — no code change needed. */
   file: string;
   kind: MediaKind;
-  /** Shown inside the empty frame so you know what to shoot/export. */
+  /** Guidance for which asset to add to this slot. */
   hint: string;
   alt: string;
   caption?: string;
@@ -35,24 +33,20 @@ export interface Project {
   year: string;
   /** Marks repos forked/extended from someone else's base. */
   origin?: string;
-  repo: string;
+  repo?: string;
   demo?: string;
   /**
    * Path under /public to a self-contained HTML demo. When set, the project's
    * dedicated page embeds it live in an iframe.
    */
   demoEmbed?: string;
-  /**
-   * The demo IS the project: its page shows only the embedded demo (no
-   * write-up underneath), and its card links straight to that page.
-   */
+  /** Show the embedded demo without a write-up. */
   stageOnly?: boolean;
   summary: string;
   features: ProjectFeature[];
   metrics?: ProjectMetric[];
   stack: string[];
   media: ProjectMediaSlot[];
-  accent: Accent;
-  /** Featured projects get full sticky showcase sections. */
+  /** Include this project in the homepage selection. */
   featured: boolean;
 }
