@@ -1,13 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ProjectCarousel } from "@/components/project-carousel";
 import { ProjectList } from "@/components/project-list";
 import { bio } from "@/data/bio";
 import { projects } from "@/data/projects";
 import { contactLinks, site, skills } from "@/data/site";
 import { withBasePath } from "@/lib/paths";
+import { getProjectSlides } from "@/lib/project-slides";
 import { publicAssetExists } from "@/lib/public-assets";
 
 const selectedProjects = projects.filter((project) => project.featured);
+const gallery = projects
+  .map((project) => ({ project, slides: getProjectSlides(project) }))
+  .filter(({ slides }) => slides.length > 0);
 
 export default function Page() {
   return (
@@ -39,6 +44,19 @@ export default function Page() {
       </header>
 
       <div className="home-content">
+        {gallery.length > 0 && (
+          <section className="content-section" id="gallery" aria-labelledby="gallery-title">
+            <h2 className="section-heading" id="gallery-title">Project Gallery</h2>
+            {gallery.map(({ project, slides }, index) => (
+              <article className="gallery-project" key={project.slug}>
+                <h3><Link href={`/projects/${project.slug}/`}>{project.title}</Link></h3>
+                <p>{project.tagline}.</p>
+                <ProjectCarousel slides={slides} title={project.title} priority={index === 0} />
+              </article>
+            ))}
+          </section>
+        )}
+
         <section className="content-section" id="about" aria-labelledby="about-title">
           <h2 className="section-heading" id="about-title">About Me</h2>
           {bio.about.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
@@ -70,7 +88,7 @@ export default function Page() {
           <p>{bio.education.coursework}</p>
         </section>
 
-        <section className="content-section" id="gallery" aria-labelledby="work">
+        <section className="content-section" aria-labelledby="work">
           <h2 className="section-heading" id="work">Selected Projects</h2>
           <ProjectList projects={selectedProjects} />
           <Link className="all-projects" id="more" href="/projects/">View all projects <span aria-hidden>→</span></Link>

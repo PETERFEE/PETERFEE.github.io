@@ -24,6 +24,16 @@ export interface ProjectMetric {
   label: string;
 }
 
+export interface ProjectVideo {
+  title: string;
+  youtubeId: string;
+  startSeconds?: number;
+}
+
+export type ProjectSlide =
+  | { type: "image"; src: string; alt: string; caption?: string }
+  | { type: "video"; src: string; title: string; watchUrl: string };
+
 export interface Project {
   slug: string;
   title: string;
@@ -47,6 +57,7 @@ export interface Project {
   metrics?: ProjectMetric[];
   stack: string[];
   media: ProjectMediaSlot[];
+  videos?: ProjectVideo[];
   /** Include this project in the homepage selection. */
   featured: boolean;
 }

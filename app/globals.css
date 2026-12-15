@@ -54,7 +54,8 @@ a:hover {
   color: #0c3c65;
 }
 
-a:focus-visible {
+a:focus-visible,
+button:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 4px;
   border-radius: 2px;
@@ -340,25 +341,142 @@ figcaption {
   margin-top: 0.35rem;
 }
 
-.media-list {
-  display: grid;
-  gap: 1rem;
+.gallery-project + .gallery-project {
+  margin-top: 1.75rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--line);
 }
 
-.media-frame {
+.gallery-project p {
+  margin-top: 0.3rem;
+  color: var(--muted);
+}
+
+.project-carousel {
+  max-width: 39rem;
+  margin: 0.9rem auto 0;
+}
+
+.carousel-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.carousel-stage[data-controls="true"] {
+  grid-template-columns: clamp(2rem, 6vw, 3rem) minmax(0, 1fr) clamp(2rem, 6vw, 3rem);
+}
+
+.carousel-frame {
   position: relative;
   overflow: hidden;
+  aspect-ratio: 4 / 3;
   border: 1px solid var(--line);
   border-radius: 0.35rem;
   background: var(--wash);
 }
 
-.media-frame img {
+.carousel-frame img {
   object-fit: contain;
 }
 
-figcaption {
+.carousel-frame:has(.carousel-video) {
+  background: #10161d;
+}
+
+.carousel-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.carousel-arrow,
+.carousel-dot {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.carousel-arrow {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--blue);
+}
+
+.carousel-arrow span {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--wash);
+  font: 1.5rem / 1 system-ui, sans-serif;
+}
+
+.carousel-arrow:hover span {
+  border-color: var(--blue);
+}
+
+.carousel-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 0.25rem;
+}
+
+.carousel-dot {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+}
+
+.carousel-dot span {
+  display: grid;
+  place-items: center;
+  min-width: 0.64rem;
+  min-height: 0.64rem;
+  border: 1px solid currentColor;
+  border-radius: 0.4rem;
+  color: var(--muted);
+  font-size: 0.55rem;
+  line-height: 1;
+}
+
+.carousel-dot span:not(:empty) {
+  padding: 0.17rem 0.27rem;
+}
+
+.carousel-dot[aria-current="true"] span,
+.carousel-dot:hover span {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+
+.carousel-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem 0.75rem;
   margin-top: 0.35rem;
+  text-align: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .carousel-arrow span {
+    opacity: 0;
+  }
+
+  .carousel-stage:hover .carousel-arrow span,
+  .carousel-arrow:focus-visible span {
+    opacity: 1;
+  }
 }
 
 .demo-frame {
