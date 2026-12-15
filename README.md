@@ -18,7 +18,7 @@ The production build writes to `out/`.
 - `data/site.ts` contains contact links and skills.
 - `data/projects.ts` defines the project index and each project's write-up. Set `featured: true` to include a project on the home page.
 - Replace `public/profile/avatar.jpg` to update the portrait and `public/peter-feng-resume.pdf` to update the résumé.
-- To add project media, place a file at `public/projects/<slug>/<file>` using a filename from that project's `media` entries. Add YouTube clips to the project's `videos` entries, with an optional start time in seconds. Projects with media appear in the homepage gallery, and the same slides appear in the project write-up.
+- To add project media, place a file at `public/projects/<slug>/<file>` using a filename from that project's `media` entries. Add YouTube clips to the project's `videos` entries, with an optional start time in seconds. The slides appear in the project write-up and in a compact gallery if the project is featured under Selected Projects.
 
 ## Deploying to GitHub Pages
 

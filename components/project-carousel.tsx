@@ -10,10 +10,10 @@ const EDGE_HOVER_DELAY = 450;
 interface ProjectCarouselProps {
   slides: ProjectSlide[];
   title: string;
-  priority?: boolean;
+  compact?: boolean;
 }
 
-export function ProjectCarousel({ slides, title, priority = false }: ProjectCarouselProps) {
+export function ProjectCarousel({ slides, title, compact = false }: ProjectCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const edgeTimer = useRef<ReturnType<typeof setTimeout>>();
   const slide = slides[activeIndex];
@@ -47,7 +47,7 @@ export function ProjectCarousel({ slides, title, priority = false }: ProjectCaro
   const caption = slide.type === "video" ? slide.title : slide.caption ?? slide.alt;
 
   return (
-    <figure className="project-carousel" aria-label={`${title} gallery`} onKeyDown={handleKeyDown}>
+    <figure className="project-carousel" data-compact={compact} aria-label={`${title} gallery`} onKeyDown={handleKeyDown}>
       <div className="carousel-stage" data-controls={hasControls}>
         {hasControls && (
           <button
@@ -78,8 +78,7 @@ export function ProjectCarousel({ slides, title, priority = false }: ProjectCaro
               src={slide.src}
               alt={slide.alt}
               fill
-              sizes="(max-width: 700px) calc(100vw - 6rem), 530px"
-              priority={priority && activeIndex === 0}
+              sizes={compact ? "(max-width: 700px) 265px, 320px" : "(max-width: 700px) calc(100vw - 6rem), 530px"}
             />
           )}
         </div>
