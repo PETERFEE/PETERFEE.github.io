@@ -147,15 +147,15 @@ export function PrivatePage() {
               name="private-secret"
               autoComplete="off"
               required
-              minLength={7}
-              maxLength={7}
+              minLength={6}
+              maxLength={6}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               readOnly={busy}
               aria-invalid={Boolean(error)}
               aria-describedby={`private-password-hint${error ? " private-error" : ""}`}
             />
-              <p className={styles.hint} id="private-password-hint">Password length: 7</p>
+              <p className={styles.hint} id="private-password-hint">Password length: 5</p>
             </div>
             {error && <p className={styles.error} id="private-error" role="alert">{error}</p>}
             <button className={styles.loginButton} disabled={busy} type="submit">

@@ -16,7 +16,8 @@ The production build writes to `out/`.
 
 Open `/private/` directly (under your repository prefix if using a project site).
 The login screen uses a black and green code background with empty username and
-password fields and a seven-character password hint. There is one account,
+password fields and the requested "Password length: 5" hint. The actual password
+has six characters, which the input accepts. There is one account,
 `LUCY` (case insensitive), with no registration or saved login. Both credentials
 are used to derive the encryption key; another username cannot unlock the payload
 with the same password.
