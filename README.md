@@ -12,6 +12,70 @@ npm run build
 
 The production build writes to `out/`.
 
+## Private page
+
+Open `/private/` directly (under your repository prefix if using a project site).
+The page has no incoming navigation links and requests that search engines do
+not index it. After unlocking, the page includes the Floating Flower Garden
+animation and its supplied portrait, with replay, photo selection, and fullscreen
+controls. Reloading or selecting **Lock page** locks it again and removes the
+animation from the page.
+
+GitHub Pages serves files publicly. This page therefore ships an encrypted
+payload and decrypts it in the browser using Web Crypto (PBKDF2-SHA-256 with
+600,000 iterations and AES-256-GCM). The password and decrypted content are not
+included in the published files or saved in browser storage. A short numeric
+password provides limited protection; use server-side access control for
+sensitive material. Unlisting and `noindex` do not make the URL secret.
+
+To edit the private text, create `.private/content.json` locally (the entire
+`.private/` folder is excluded from Git):
+
+```json
+{ "title": "Private page", "paragraphs": [] }
+```
+
+For embedded animations, add a `projects` array. Each project has a `title`,
+`description`, and `htmlFile` relative to `.private/`. List image references in
+`assets` with their exact HTML `path` and `mimeType`. For example:
+
+```json
+{
+  "title": "Private page",
+  "paragraphs": [],
+  "projects": [{
+    "title": "Floating Flower Garden",
+    "description": "A heart-shaped garden that transforms into a portrait.",
+    "htmlFile": "floating-flower-garden/index.html",
+    "assets": [{ "path": "./assets/portrait.jpg", "mimeType": "image/jpeg" }]
+  }]
+}
+```
+
+The encrypt command embeds those images in the project HTML, then encrypts
+everything together. Project HTML runs in a sandboxed iframe only after unlock.
+The supplied flower garden retains the original creator credit and loads Three.js
+from jsDelivr, so it needs an internet connection. Photo selection stays local
+to the browser; it does not replace the included portrait for other visitors.
+
+Then encrypt with the current password in PowerShell:
+
+```powershell
+$privatePageSecret = Read-Host 'Private page password' -AsSecureString
+$env:PRIVATE_PAGE_PASSWORD = [System.Net.NetworkCredential]::new('', $privatePageSecret).Password
+try { npm run private:encrypt }
+finally { Remove-Item Env:PRIVATE_PAGE_PASSWORD; $privatePageSecret.Dispose() }
+npm run build
+```
+
+Commit `data/private-content.json` along with the page code. Deployment only
+needs the encrypted payload, so no password is needed in GitHub Actions.
+Keep unencrypted private photos, videos, and animation files out of `public/`
+and the repository. Embed supported images through the project asset list above;
+other media needs encrypted storage or an authenticated host. Ordinary public
+media URLs would remain accessible directly. The PDF guide and ZIP preview
+screenshots are not included in the published project.
+
 ## Editing the portfolio
 
 - `data/bio.ts` contains the profile, research experience, and education.
