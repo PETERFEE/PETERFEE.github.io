@@ -26,6 +26,13 @@ animation and its supplied portrait, with replay, photo selection, and fullscree
 controls. Reloading or selecting **Lock page** locks it again and removes the
 animation from the page.
 
+Next to **Your photo**, **us : )** loads the supplied couple photo and **sweet tea**
+loads the second supplied portrait. Each selection restarts the garden animation.
+All three included images are embedded inside the encrypted payload. The login
+screen fetches that payload from `/private/content.json` when submitted, so the
+photos are not bundled into the initial login JavaScript. The JSON endpoint
+contains ciphertext and public encryption parameters, never plaintext photos.
+
 GitHub Pages serves files publicly. This page therefore ships an encrypted
 payload and decrypts it in the browser using Web Crypto (PBKDF2-SHA-256 with
 600,000 iterations and AES-256-GCM). The password and decrypted content are not

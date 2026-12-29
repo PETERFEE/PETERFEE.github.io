@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState, type CSSProperties, type FormEvent } from "react";
-import payload from "@/data/private-content.json";
 import { decryptPrivateContent } from "@/lib/private-access.mjs";
+import { withBasePath } from "@/lib/paths";
 import styles from "./private-page.module.css";
 
 type Content = {
@@ -40,6 +40,12 @@ export function PrivatePage() {
     }
     setBusy(true);
     try {
+      const response = await fetch(withBasePath("/private/content.json"), { cache: "no-store" });
+      if (!response.ok) {
+        setError("Unable to load private content. Please try again.");
+        return;
+      }
+      const payload = await response.json();
       const unlocked: Content = JSON.parse(await decryptPrivateContent(payload, username, password));
       setContent(unlocked);
       setUsername("");
