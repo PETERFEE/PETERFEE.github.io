@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type CSSProperties, type FormEvent } from "react";
 import payload from "@/data/private-content.json";
-import { decryptContent } from "@/lib/private-crypto.mjs";
+import { decryptPrivateContent } from "@/lib/private-access.mjs";
 import styles from "./private-page.module.css";
 
 type Content = {
@@ -11,13 +11,23 @@ type Content = {
   projects?: { title: string; description: string; html: string }[];
 };
 
+const matrixAlphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const matrixRows = Array.from({ length: 32 }, (_, row) =>
+  Array.from({ length: 96 }, (_, column) => {
+    const value = ((row + 7) * 7919 + (column + 11) * 104729 + row * column * 31) % 101;
+    return value % 4 === 0 ? " " : matrixAlphabet[(value + column * 7) % matrixAlphabet.length];
+  }).join(" "),
+);
+
 export function PrivatePage() {
   const [content, setContent] = useState<Content | null>(null);
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const passwordInput = useRef<HTMLInputElement>(null);
+  const usernameInput = useRef<HTMLInputElement>(null);
   const [fullscreenError, setFullscreenError] = useState("");
 
   async function unlock(event: FormEvent<HTMLFormElement>) {
@@ -30,12 +40,13 @@ export function PrivatePage() {
     }
     setBusy(true);
     try {
-      const unlocked: Content = JSON.parse(await decryptContent(payload, password));
+      const unlocked: Content = JSON.parse(await decryptPrivateContent(payload, username, password));
       setContent(unlocked);
+      setUsername("");
       setPassword("");
       requestAnimationFrame(() => heading.current?.focus());
     } catch {
-      setError("Unable to unlock. Check your password and try again.");
+      setError("Access denied. Check your username and password.");
       setPassword("");
       requestAnimationFrame(() => passwordInput.current?.focus());
     } finally {
@@ -45,10 +56,11 @@ export function PrivatePage() {
 
   function lock() {
     setContent(null);
+    setUsername("");
     setPassword("");
     setError("");
     setFullscreenError("");
-    requestAnimationFrame(() => passwordInput.current?.focus());
+    requestAnimationFrame(() => usernameInput.current?.focus());
   }
 
   return (
@@ -98,30 +110,59 @@ export function PrivatePage() {
           {fullscreenError && <p role="status">{fullscreenError}</p>}
         </>
       ) : (
-        <div className={styles.card}>
-          <h1 id="private-title">Private page</h1>
-          <p className={styles.intro}>Enter the password to continue.</p>
-          <form onSubmit={unlock} className={styles.form} aria-busy={busy}>
-            <label htmlFor="private-password">Password</label>
+        <div className={styles.loginScreen}>
+          <div className={styles.matrix} aria-hidden="true">
+            {matrixRows.map((row, index) => (
+              <span key={index} style={{ "--row": index } as CSSProperties}>{row}</span>
+            ))}
+          </div>
+          <h1 id="private-title" className={styles.screenReaderOnly}>Private page sign in</h1>
+          <form onSubmit={unlock} className={styles.form} aria-busy={busy} autoComplete="off">
+            <div className={styles.field}>
+              <label htmlFor="private-username">Username:</label>
+              <input
+                id="private-username"
+                ref={usernameInput}
+                className={styles.input}
+                type="text"
+                name="private-user"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                required
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                readOnly={busy}
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? "private-error" : undefined}
+              />
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="private-password">Password:</label>
             <input
               id="private-password"
               ref={passwordInput}
               className={styles.input}
               type="password"
-              autoComplete="current-password"
+              name="private-secret"
+              autoComplete="off"
               required
+              minLength={7}
+              maxLength={7}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               readOnly={busy}
               aria-invalid={Boolean(error)}
-              aria-describedby={error ? "private-error" : undefined}
+              aria-describedby={`private-password-hint${error ? " private-error" : ""}`}
             />
+              <p className={styles.hint} id="private-password-hint">Password length: 7</p>
+            </div>
             {error && <p className={styles.error} id="private-error" role="alert">{error}</p>}
-            <button className={styles.button} disabled={busy} type="submit">
-              {busy ? "Unlocking…" : "Unlock page"}
+            <button className={styles.loginButton} disabled={busy} type="submit">
+              {busy ? "Unlocking…" : "Enter"}
             </button>
+            <noscript><p className={styles.hint}>Enable JavaScript to unlock this page.</p></noscript>
           </form>
-          <noscript><p>Enable JavaScript to unlock this page.</p></noscript>
         </div>
       )}
     </section>

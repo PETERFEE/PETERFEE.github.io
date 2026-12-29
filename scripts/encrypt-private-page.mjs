@@ -2,9 +2,12 @@ import { readFile, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { encryptContent } from "../lib/private-crypto.mjs";
+import { createPrivateCredential } from "../lib/private-access.mjs";
 
 const password = process.env.PRIVATE_PAGE_PASSWORD;
+const username = process.env.PRIVATE_PAGE_USERNAME;
 if (!password) throw new Error("Set PRIVATE_PAGE_PASSWORD before encrypting the page.");
+if (!username?.trim()) throw new Error("Set PRIVATE_PAGE_USERNAME before encrypting the page.");
 const source = new URL("../.private/content.json", import.meta.url);
 const content = JSON.parse(await readFile(source, "utf8"));
 const privateDirectory = dirname(fileURLToPath(source));
@@ -44,6 +47,6 @@ if (content.projects !== undefined) {
     return { title: project.title, description: project.description, html };
   }));
 }
-const encrypted = await encryptContent(JSON.stringify(content), password);
+const encrypted = await encryptContent(JSON.stringify(content), createPrivateCredential(username, password));
 await writeFile(new URL("../data/private-content.json", import.meta.url), `${JSON.stringify(encrypted, null, 2)}\n`);
 console.log("Private page encrypted. Only data/private-content.json is needed for deployment.");

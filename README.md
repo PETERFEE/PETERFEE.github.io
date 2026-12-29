@@ -15,6 +15,11 @@ The production build writes to `out/`.
 ## Private page
 
 Open `/private/` directly (under your repository prefix if using a project site).
+The login screen uses a black and green code background with empty username and
+password fields and a seven-character password hint. There is one account,
+`LUCY` (case insensitive), with no registration or saved login. Both credentials
+are used to derive the encryption key; another username cannot unlock the payload
+with the same password.
 The page has no incoming navigation links and requests that search engines do
 not index it. After unlocking, the page includes the Floating Flower Garden
 animation and its supplied portrait, with replay, photo selection, and fullscreen
@@ -61,10 +66,11 @@ to the browser; it does not replace the included portrait for other visitors.
 Then encrypt with the current password in PowerShell:
 
 ```powershell
+$env:PRIVATE_PAGE_USERNAME = Read-Host 'Private page username'
 $privatePageSecret = Read-Host 'Private page password' -AsSecureString
 $env:PRIVATE_PAGE_PASSWORD = [System.Net.NetworkCredential]::new('', $privatePageSecret).Password
 try { npm run private:encrypt }
-finally { Remove-Item Env:PRIVATE_PAGE_PASSWORD; $privatePageSecret.Dispose() }
+finally { Remove-Item Env:PRIVATE_PAGE_PASSWORD, Env:PRIVATE_PAGE_USERNAME; $privatePageSecret.Dispose() }
 npm run build
 ```
 
