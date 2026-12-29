@@ -54,7 +54,7 @@ For embedded animations, add a `projects` array. Each project has a `title`,
 
 The encrypt command embeds those images in the project HTML, then encrypts
 everything together. Project HTML runs in a sandboxed iframe only after unlock.
-The supplied flower garden retains the original creator credit and loads Three.js
+The supplied flower garden retains the original source attribution and loads Three.js
 from jsDelivr, so it needs an internet connection. Photo selection stays local
 to the browser; it does not replace the included portrait for other visitors.
 
