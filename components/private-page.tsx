@@ -155,7 +155,7 @@ export function PrivatePage() {
               aria-invalid={Boolean(error)}
               aria-describedby={`private-password-hint${error ? " private-error" : ""}`}
             />
-              <p className={styles.hint} id="private-password-hint">Password length: 5</p>
+              <p className={styles.hint} id="private-password-hint">Password length: 6</p>
             </div>
             {error && <p className={styles.error} id="private-error" role="alert">{error}</p>}
             <button className={styles.loginButton} disabled={busy} type="submit">
